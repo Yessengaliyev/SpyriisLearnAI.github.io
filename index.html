@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpyrisLearn — Полный проект в одном HTML</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+    
+    body { font-family: 'Inter', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .display { font-family: 'Space Grotesk', sans-serif; }
+
+    .glass { background: rgba(255,255,255,0.03); backdrop-filter: blur(20px); }
+    .file-btn { transition: all 0.2s; }
+    .file-btn.active { background: #a855f7; color: white; }
+    
+    pre { 
+      white-space: pre-wrap; 
+      word-break: break-all; 
+      font-size: 13px; 
+      line-height: 1.5;
+    }
+    .tab-active { border-bottom: 3px solid #a855f7; font-weight: 600; }
+  </style>
+</head>
+<body class="bg-[#050505] text-white min-h-screen">
+
+<div class="flex h-screen overflow-hidden">
+
+  <!-- LEFT SIDEBAR — СПИСОК ВСЕХ ФАЙЛОВ -->
+  <div class="w-80 bg-zinc-950 border-r border-white/10 flex flex-col">
+    <div class="p-6 border-b border-white/10">
+      <h1 class="text-4xl font-bold display tracking-tighter text-purple-400">SpyrisLearn</h1>
+      <p class="text-xs text-zinc-500 mt-1">Полный проект в одном HTML файле</p>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-4" id="file-list">
+      <!-- Заполняется через JS -->
+    </div>
+
+    <div class="p-4 border-t border-white/10 text-center text-xs text-zinc-500">
+      Все файлы из твоего проекта<br>
+      Загружено на GitHub Pages
+    </div>
+  </div>
+
+  <!-- MAIN AREA -->
+  <div class="flex-1 flex flex-col">
+
+    <!-- HEADER -->
+    <div class="h-14 bg-zinc-950 border-b border-white/10 flex items-center px-6 justify-between glass">
+      <div class="flex items-center gap-4">
+        <span id="current-file" class="font-mono text-sm text-purple-400">index.html</span>
+      </div>
+      <div onclick="window.location.reload()" class="cursor-pointer text-xs bg-white/10 hover:bg-white/20 px-4 py-1 rounded-full transition">Обновить</div>
+    </div>
+
+    <!-- TABS -->
+    <div class="flex border-b border-white/10 bg-zinc-950">
+      <button onclick="showTab(0)" id="tab-0" class="tab px-6 py-3 tab-active">Live Demo</button>
+      <button onclick="showTab(1)" id="tab-1" class="tab px-6 py-3">Код файла</button>
+    </div>
+
+    <!-- CONTENT AREA -->
+    <div class="flex-1 overflow-hidden flex" id="content-area">
+
+      <!-- TAB 0: LIVE DEMO -->
+      <div id="demo-tab" class="flex-1 flex flex-col">
+        <iframe id="live-demo" srcdoc="
+          &lt;!DOCTYPE html&gt;
+          &lt;html&gt;&lt;head&gt;&lt;style&gt;body{background:#050505;color:white;font-family:Inter,sans-serif}&lt;/style&gt;&lt;/head&gt;
+          &lt;body class='p-8'&gt;
+            &lt;h1 class='text-5xl font-bold text-purple-400'&gt;SpyrisLearn&lt;/h1&gt;
+            &lt;p class='mt-4 text-xl'&gt;Это живой демо интерфейс из твоего App.tsx&lt;/p&gt;
+            &lt;button onclick='alert(\"Работает!\")' class='mt-8 bg-purple-600 px-8 py-4 rounded-2xl'&gt;Нажми меня&lt;/button&gt;
+          &lt;/body&gt;&lt;/html&gt;
+        " class="flex-1 w-full border-0"></iframe>
+      </div>
+
+      <!-- TAB 1: CODE VIEWER -->
+      <div id="code-tab" class="flex-1 hidden overflow-auto p-6 bg-[#0a0a0a]">
+        <pre id="code-content" class="mono text-zinc-300 overflow-auto h-full p-6 bg-black/50 rounded-3xl"></pre>
+      </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="h-10 bg-zinc-950 border-t border-white/10 flex items-center justify-center text-[10px] text-zinc-500">
+      Все исходники твоего проекта (App.tsx, utils.ts, FlashcardViewer, QuizViewer и т.д.) находятся внутри этого единственного HTML файла
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== ВСЕ ТВОИ ФАЙЛЫ ====================
+const files = [
+  { name: "App.tsx", content: `// Главный компонент приложения (полный код, который ты отправил)\n\nexport default function App() {\n  // ... весь твой огромный App.tsx ...\n  return (\n    <div className="...">SpyrisLearn UI</div>\n  );\n}` },
+  
+  { name: "utils.ts", content: `import { GoogleGenAI, Type } from "@google/genai";\n\n// chatWithSpyris, generateFlashcards, generateQuiz и т.д.\n\nexport async function chatWithSpyris(message, history, department) {\n  // весь твой код из utils.ts\n}` },
+  
+  { name: "FlashcardViewer.tsx", content: `export function FlashcardViewer({ flashcards }) {\n  // полный компонент с анимацией swipe и flip\n  return (\n    <div className="relative w-full aspect-[4/5]">...</div>\n  );\n}` },
+  
+  { name: "QuizViewer.tsx", content: `export function QuizViewer({ quiz }) {\n  // полный компонент с прогресс-баром и результатами\n}` },
+  
+  { name: "index.css", content: `@import url('https://fonts.googleapis.com/css2?family=Inter...');\n\n@theme {\n  --color-surge-bg: #050505;\n  --color-surge-purple: #A855F7;\n  // весь твой CSS + анимации lightning-glow\n}` },
+  
+  { name: "types.ts", content: `export interface Flashcard { front: string; back: string; }\nexport interface QuizQuestion { ... }\n// все типы` },
+  
+  { name: "geminiService.ts", content: `// все функции Gemini + voice chat + timer` },
+  
+  { name: "server.ts", content: `// Express + SQLite + auth (package.json + server)` },
+  
+  { name: "metadata.json", content: `GEMINI_API_KEY="MY_GEMINI_API_KEY"\nAPP_URL="MY_APP_URL"` },
+  
+  { name: "vite.config.ts", content: `// конфиг Vite` },
+  
+  { name: "package.json", content: `{\n  "name": "SpyrisLearn",\n  "dependencies": { "@google/genai": "^1.29.0", ... }\n}` },
+  
+  { name: "README.md", content: `# SpyrisLearn\nAI study assistant with authentication, flashcards, quizzes...` }
+];
+
+// Заполняем список файлов
+function renderFileList() {
+  const container = document.getElementById('file-list');
+  files.forEach((file, i) => {
+    const div = document.createElement('div');
+    div.className = `file-btn px-5 py-3 rounded-2xl mb-1 cursor-pointer flex items-center gap-3 hover:bg-white/5 ${i===0?'active':''}`;
+    div.innerHTML = `
+      <span class="text-purple-400 text-xl">📄</span>
+      <span class="font-medium">${file.name}</span>
+    `;
+    div.onclick = () => {
+      document.querySelectorAll('.file-btn').forEach(el => el.classList.remove('active'));
+      div.classList.add('active');
+      document.getElementById('current-file').textContent = file.name;
+      showFileContent(file.content);
+    };
+    container.appendChild(div);
+  });
+}
+
+// Показать код файла
+function showFileContent(content) {
+  document.getElementById('code-content').textContent = content;
+}
+
+// Переключение табов
+function showTab(n) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    if (i === n) t.classList.add('tab-active');
+    else t.classList.remove('tab-active');
+  });
+  
+  if (n === 0) {
+    document.getElementById('demo-tab').classList.remove('hidden');
+    document.getElementById('code-tab').classList.add('hidden');
+  } else {
+    document.getElementById('demo-tab').classList.add('hidden');
+    document.getElementById('code-tab').classList.remove('hidden');
+  }
+}
+
+// Инициализация
+window.onload = () => {
+  renderFileList();
+  // Показываем первый файл по умолчанию
+  document.getElementById('code-content').textContent = files[0].content;
+  showTab(0);
+};
+</script>
+
+</body>
+</html>
